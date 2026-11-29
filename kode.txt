@@ -1,0 +1,1965 @@
+=== index.php ===
+
+<?php
+
+include "koneksi.php"; //[cite: 2, 10]
+
+
+
+// =========================================================
+// 1. DOKUMEN & IDENTITAS (POIN 1)
+// =========================================================
+$nama = "Raditya Reza Pratama";
+$nim = "5323XXXX";
+$prodi = "Teknologi Rekayasa Multimedia";
+$email = "radityarezap@gmail.com";
+$bio = "Illustrator & Graphic Designer";
+$deskripsi = "A Multimedia Engineering Technology student at Politeknik Elektronika Negeri Surabaya (PENS) with a focus on visual identity and creative communication. Driven by strong creative thinking and problem solving skills, I create unique illustration and graphic design works embedded with compelling storytelling. I am committed to delivering innovative and impactful visual solutions that resonate with the modern multimedia industry.";
+$status = true;
+
+// menangkap input nama jika diuji lewat GET
+if (isset($_GET['nama']) && !empty($_GET['nama'])) {
+    $nama = htmlspecialchars($_GET['nama']);
+}
+
+// =========================================================
+// 2. FUNCTION PHP (MINIMAL 2 FUNCTION - POIN 9)
+// =========================================================
+
+// Function 1: Mengirimkan kalimat perkenalan (Poin 9)
+function greeting($nama) {
+    return "Halo, saya " . htmlspecialchars($nama);
+}
+
+// Function 2: Sanitasi input data (Poin 9)
+function sanitizeInput($data) {
+    return htmlspecialchars(trim($data), ENT_QUOTES, 'UTF-8');
+}
+
+// Function 3: Memfilter dan mencari project (Poin 9)
+function filterAndSearchProjects($projects, $kategori = '', $keyword = '') {
+    return array_filter($projects, function($item) use ($kategori, $keyword) {
+        $matchKategori = empty($kategori) || strtolower($item['kategori']) === strtolower($kategori);
+        $matchKeyword  = empty($keyword)  || stripos($item['judul'], $keyword) !== false || stripos($item['deskripsi'], $keyword) !== false;
+        return $matchKategori && $matchKeyword;
+    });
+}
+
+// =========================================================
+// 3. STRUKTUR DATA ARRAY PHP (POIN 2 & POIN 3)
+// =========================================================
+
+// Data Education Array (Poin 2)
+$education = [
+    [
+        "tahun" => "2025 - Present",
+        "institusi" => "Politeknik Elektronika Negeri Surabaya (PENS)",
+        "jurusan" => "Bachelor of Applied Science in Multimedia Engineering Technology",
+        "deskripsi" => "Focusing on multimedia programming, visual identity, UI/UX design, and creative communication."
+    ],
+    [
+        "tahun" => "2022 - 2025",
+        "institusi" => "MAN 1 Mojokerto",
+        "jurusan" => "Natural Sciences Major",
+        "deskripsi" => "Developed analytical thinking skills and actively participated in student leadership organizations."
+    ]
+];
+
+// Data Experience Array (Poin 2)
+$experience = [
+    [
+        "tahun" => "2026",
+        "posisi" => "Medfo BSO TRM",
+        "organisasi" => "Media & Information",
+        "deskripsi" => "Responsible for creating visual assets, publication designs, and social media content for the organization."
+    ],
+    [
+        "tahun" => "2026",
+        "posisi" => "Vice Coordinator of Logistics Division",
+        "organisasi" => "Community Service Hima MMB",
+        "deskripsi" => "Coordinated logistics planning and allocation, as well as operational technical requirements for the event."
+    ],
+    [
+        "tahun" => "2026",
+        "posisi" => "Medfo TRM GOES TO SCHOOL (TGTS)",
+        "organisasi" => "Media & Publication Team",
+        "deskripsi" => "Designed visual promotional concepts and documentation for campus outreach programs to schools."
+    ],
+    [
+        "tahun" => "2023 - 2024",
+        "posisi" => "Extracurricular President",
+        "organisasi" => "MAN 1 Mojokerto",
+        "deskripsi" => "Led extracurricular work programs, facilitated member talent development, and managed team operations."
+    ]
+];
+
+// Data Skills Array (Poin 2)
+$skills = [
+    ["name" => "Illustration", "percentage" => 90],
+    ["name" => "Graphic Design", "percentage" => 70],
+    ["name" => "3D Modeling", "percentage" => 80],
+    ["name" => "UI/UX Design", "percentage" => 75],
+    ["name" => "Animation", "percentage" => 20]
+];
+
+// Data Projects - Multidimensi (Poin 3)
+$projects = [
+    [
+        "judul" => "Jaka Berek Visual Novel Game",
+        "kategori" => "Game Development",
+        "tahun" => 2026,
+        "deskripsi" => "Interactive visual novel game developed using Ren'Py engine with custom UI screens, Python logic, and branching narrative paths."
+    ],
+    [
+        "judul" => "Kreatica",
+        "kategori" => "Animation",
+        "tahun" => 2026,
+        "deskripsi" => "Animation of the Kratica app as a financial record-keeping tool for artisans."
+    ],
+    [
+        "judul" => "DTMK Recycle Art Exhibition",
+        "kategori" => "Visual Event Layout",
+        "tahun" => 2026,
+        "deskripsi" => "Exhibition concept planning, flowcharts, and promotional layout design for PENS recycled art showcase."
+    ],
+    [
+        "judul" => "2D Game Asset",
+        "kategori" => "Illustration",
+        "tahun" => 2025,
+        "deskripsi" => "2D game assets, ranging from character sheets, environments, and weapons to other elements. "
+    ]
+];
+
+// =========================================================
+// 4. SORTING PROJECT BERDASARKAN TAHUN TERBARU (POIN 10)
+// =========================================================
+usort($projects, function($a, $b) {
+    return $b['tahun'] - $a['tahun']; // Dari tahun terbaru ke lama
+});
+
+// =========================================================
+// 5. PROSES FILTER & PENCARIAN PROJECT VIA GET (POIN 4 & 5)
+// =========================================================
+$selectedKategori = isset($_GET['kategori']) ? sanitizeInput($_GET['kategori']) : '';
+$searchKeyword    = isset($_GET['search']) ? sanitizeInput($_GET['search']) : '';
+
+$filteredProjects = filterAndSearchProjects($projects, $selectedKategori, $searchKeyword);
+
+// =========================================================
+// 6. PROSES FORM KONTAK - METHOD POST & DATABASE (LANGKAH 4)
+// =========================================================
+$formErrors = [];
+$formSuccess = "";
+
+$post_nama   = "";
+$post_email  = "";
+$post_subjek = "";
+$post_pesan  = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $post_nama   = isset($_POST['nama']) ? sanitizeInput($_POST['nama']) : '';
+    $post_email  = isset($_POST['email']) ? sanitizeInput($_POST['email']) : '';
+    $post_subjek = isset($_POST['subjek']) ? sanitizeInput($_POST['subjek']) : '';
+    $post_pesan  = isset($_POST['pesan']) ? sanitizeInput($_POST['pesan']) : '';
+
+    // Validasi Poin 8
+    if (empty($post_nama)) {
+        $formErrors['nama'] = "Nama lengkap wajib diisi.";
+    }
+
+    if (empty($post_email)) {
+        $formErrors['email'] = "Email wajib diisi.";
+    } elseif (!filter_var($post_email, FILTER_VALIDATE_EMAIL)) {
+        $formErrors['email'] = "Format email tidak valid (harus mengandung '@' dan domain).";
+    }
+
+    if (empty($post_subjek)) {
+        $formErrors['subjek'] = "Subjek pesan wajib diisi.";
+    }
+
+    if (empty($post_pesan)) {
+        $formErrors['pesan'] = "Pesan tidak boleh kosong.";
+    }
+
+    if (empty($formErrors)) {
+        // Gabungkan subjek dan pesan ke dalam kolom pesan database db_cv
+        $pesan_lengkap = "Subjek: " . $post_subjek . "\n\nPesan:\n" . $post_pesan;
+
+        // Query INSERT Database sesuai Langkah 4 Modul Praktikum
+        $query = "INSERT INTO pesan_kontak (nama, email, pesan) VALUES ('$post_nama', '$post_email', '$pesan_lengkap')";
+        mysqli_query($koneksi, $query); //[cite: 4, 11]
+
+        $formSuccess = "Terima kasih, " . $post_nama . "! Pesan Anda telah tersimpan.";
+        
+        // Reset nilai input setelah sukses
+        $post_nama = $post_email = $post_subjek = $post_pesan = "";
+    }
+}
+?>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><?= isset($pageTitle) ? $pageTitle : "Portfolio CV - Raditya Reza Pratama"; ?></title>
+
+    <!-- Font Google: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Header & Navigation -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span>RADITYA</span>.CV
+        </div>
+
+        <nav id="mainNav">
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#education">Education</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+
+        <!-- Tombol interaktif -->
+        <div class="nav-actions">
+            <!-- Dark / Light Mode -->
+            <button type="button" id="themeToggle" class="theme-toggle">
+                ☀️ Light Mode
+            </button>
+
+            <!-- Hamburger -->
+            <button type="button" id="hamburger" class="hamburger" aria-label="Buka menu" aria-expanded="false">
+                ☰
+            </button>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- =====================================================
+             SECTION 1 : HERO
+        ====================================================== -->
+        <section id="about" class="hero-section">
+
+            <div class="hero-content">
+
+                <!-- Form Sederhana Uji GET -->
+                <form action="#about" method="GET" style="margin-bottom: 20px;">
+                    <label for="inputNama" style="font-size: 0.85rem; color: var(--text-muted);">Uji GET Nama:</label>
+                    <input type="text" id="inputNama" name="nama" placeholder="Masukkan nama..." value="<?= htmlspecialchars($nama) ?>" class="form-input" style="display:inline-block; width:auto; padding: 6px 12px;">
+                    <button type="submit" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;">Uji GET</button>
+                </form>
+
+                <h1 class="hero-title">
+                    <?= greeting($nama) ?>
+                </h1>
+
+                <h2 class="hero-headline">
+                    <?= $bio ?>
+                </h2>
+
+                <p class="hero-summary">
+                    <?= $deskripsi ?>
+                </p>
+
+                <div class="status-badge" style="margin-bottom: 25px;">
+                    <span>Status: </span>
+                    <?php if ($status): ?>
+                        <strong style="color: var(--primary-blue);">Mahasiswa Aktif</strong>
+                    <?php else: ?>
+                        <strong>Bukan Mahasiswa Aktif</strong>
+                    <?php endif; ?>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn btn-primary">Contact Me</a>
+                    <a href="#projects" class="btn btn-secondary">View Projects</a>
+                </div>
+
+            </div>
+
+            <div class="hero-avatar-wrapper">
+                <div class="avatar-card">
+                    <img src="assets/profil.jpg" alt="Profile Picture of Raditya Reza Pratama" class="avatar-img">
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION 2 : EDUCATION (POIN 2 - FOREACH)
+        ====================================================== -->
+        <section id="education" class="section">
+
+            <h2 class="section-title">
+                Educational <span>Background</span>
+            </h2>
+
+            <div class="grid-container grid-2">
+                <?php foreach ($education as $edu): ?>
+                    <article class="card accordion-card">
+                        <button type="button" class="accordion-trigger" aria-expanded="false">
+                            <div>
+                                <span class="year-badge"><?= $edu['tahun']; ?></span>
+                                <h3 class="card-title"><?= $edu['institusi']; ?></h3>
+                            </div>
+                            <span class="accordion-icon">+</span>
+                        </button>
+                        <div class="accordion-details">
+                            <p class="card-subtitle"><?= $edu['jurusan']; ?></p>
+                            <p class="card-text"><?= $edu['deskripsi']; ?></p>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION 3 : EXPERIENCE (POIN 2 - FOREACH)
+        ====================================================== -->
+        <section id="experience" class="section">
+
+            <h2 class="section-title">
+                Experience & <span>Organizations</span>
+            </h2>
+
+            <div class="grid-container grid-2">
+                <?php foreach ($experience as $exp): ?>
+                    <article class="card accordion-card">
+                        <button type="button" class="accordion-trigger" aria-expanded="false">
+                            <div>
+                                <span class="year-badge"><?= $exp['tahun']; ?></span>
+                                <h3 class="card-title"><?= $exp['posisi']; ?></h3>
+                            </div>
+                            <span class="accordion-icon">+</span>
+                        </button>
+                        <div class="accordion-details">
+                            <p class="card-subtitle"><?= $exp['organisasi']; ?></p>
+                            <p class="card-text"><?= $exp['deskripsi']; ?></p>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION 4 : SKILLS (POIN 2 - FOREACH)
+        ====================================================== -->
+        <section id="skills" class="section">
+
+            <h2 class="section-title">
+                Visual <span>Skills</span>
+            </h2>
+
+ 
+            <div class="skills-wrapper">
+                <?php foreach ($skills as $skill): ?>
+                    <div class="skill-item">
+                        <div class="skill-info">
+                            <span class="skill-name"><?= $skill['name']; ?></span>
+                            <span class="skill-percentage"><?= $skill['percentage']; ?>%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: <?= $skill['percentage']; ?>%;"></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION 5 : PROJECTS (POIN 3, 4, 5, 6, & 10)
+        ====================================================== -->
+        <section id="projects" class="section">
+
+            <h2 class="section-title">
+                Featured <span>Projects</span>
+            </h2>
+
+            <!-- Form Filter & Pencarian (POIN 4 & POIN 5 - METODE GET) -->
+            <form action="index.php#projects" method="GET" class="project-filter-form" style="margin-bottom: 35px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;">
+                <input type="text" name="search" placeholder="Cari judul project..." value="<?= htmlspecialchars($searchKeyword); ?>" class="form-input" style="max-width: 260px;">
+
+                <select name="kategori" class="form-input" style="max-width: 220px;">
+                    <option value="">-- Semua Kategori --</option>
+                    <option value="Game Development" <?= $selectedKategori === 'Game Development' ? 'selected' : ''; ?>>Game Development</option>
+                    <option value="Animation" <?= $selectedKategori === 'Animation' ? 'selected' : ''; ?>>Animation</option>
+                    <option value="Visual Event Layout" <?= $selectedKategori === 'Visual Event Layout' ? 'selected' : ''; ?>>Visual Event Layout</option>
+                    <option value="Illustration" <?= $selectedKategori === 'Illustration' ? 'selected' : ''; ?>>Illustration</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary" style="padding: 12px 20px;">Filter & Cari</button>
+
+                <?php if (!empty($selectedKategori) || !empty($searchKeyword)): ?>
+                    <a href="index.php#projects" class="btn btn-secondary" style="padding: 12px 20px;">Reset</a>
+                <?php endif; ?>
+            </form>
+
+            <!-- TAMPILAN DATA PROJECT / CONDITIONAL (POIN 6) -->
+            <?php if (!empty($filteredProjects)): ?>
+                <div class="grid-container grid-2">
+                    <?php foreach ($filteredProjects as $proj): ?>
+                        <article class="card">
+                            <span class="year-badge"><?= $proj['tahun']; ?> | <?= $proj['kategori']; ?></span>
+                            <h3 class="card-title"><?= $proj['judul']; ?></h3>
+                            <p class="card-text" style="margin-top: 10px;"><?= $proj['deskripsi']; ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <!-- POIN 6: Conditional ketika hasil pencarian/filter tidak ditemukan -->
+                <div class="card" style="text-align: center; padding: 40px; border-color: rgba(239, 68, 68, 0.4);">
+                    <p class="card-text" style="font-size: 1rem; color: #ef4444;">
+                        ⚠️ Project tidak ditemukan untuk pencarian "<strong><?= htmlspecialchars($searchKeyword); ?></strong>"
+                        <?= !empty($selectedKategori) ? " dengan kategori <strong>" . htmlspecialchars($selectedKategori) . "</strong>" : ""; ?>.
+                    </p>
+                    <a href="index.php#projects" class="btn btn-secondary" style="margin-top: 16px;">Tampilkan Semua Project</a>
+                </div>
+            <?php endif; ?>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION 6 : CONTACT (POIN 7 & POIN 8 - METHOD POST)
+        ====================================================== -->
+        <section id="contact" class="section">
+
+            <h2 class="section-title">
+                Contact <span>Me</span>
+            </h2>
+
+            <div class="grid-container grid-2">
+
+                <!-- Contact Information -->
+                <div class="contact-card">
+
+                    <div class="contact-item">
+                        <div class="contact-icon">✉</div>
+                        <div>
+                            <h4>Email</h4>
+                            <a href="mailto:<?= $email; ?>"><?= $email; ?></a>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📱</div>
+                        <div>
+                            <h4>Phone / WhatsApp</h4>
+                            <a href="tel:+6285712345678">(+62) 857 1234 5678</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <h4>Location</h4>
+                            <p>Surabaya / Mojokerto, Indonesia</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Contact Form (POIN 7: nama, email, subjek, pesan via POST) -->
+                <form id="formKontak" class="contact-form" action="index.php#contact" method="POST">
+
+                    <!-- Notifikasi Sukses dari PHP -->
+                    <?php if (!empty($formSuccess)): ?>
+                        <p class="form-status success" style="display: block; margin-bottom: 15px; color: #166534; background-color: #dcfce7; padding: 12px; border-radius: 10px; text-align: center;">
+                            <?= $formSuccess; ?>
+                        </p>
+                    <?php endif; ?>
+
+                    <!-- Field Nama -->
+                    <div class="form-group">
+                        <input type="text" id="nama" name="nama" placeholder="Your Name" value="<?= htmlspecialchars($post_nama ?? ''); ?>" class="form-input <?= isset($formErrors['nama']) ? 'input-error' : ''; ?>">
+                        <?php if (isset($formErrors['nama'])): ?>
+                            <small class="error-message"><?= $formErrors['nama']; ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Field Email -->
+                    <div class="form-group">
+                        <input type="email" id="email" name="email" placeholder="Your Email" value="<?= htmlspecialchars($post_email ?? ''); ?>" class="form-input <?= isset($formErrors['email']) ? 'input-error' : ''; ?>">
+                        <?php if (isset($formErrors['email'])): ?>
+                            <small class="error-message"><?= $formErrors['email']; ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Field Subjek -->
+                    <div class="form-group">
+                        <input type="text" id="subjek" name="subjek" placeholder="Subject" value="<?= htmlspecialchars($post_subjek ?? ''); ?>" class="form-input <?= isset($formErrors['subjek']) ? 'input-error' : ''; ?>">
+                        <?php if (isset($formErrors['subjek'])): ?>
+                            <small class="error-message"><?= $formErrors['subjek']; ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Field Pesan -->
+                    <div class="form-group">
+                        <textarea id="pesan" name="pesan" rows="4" placeholder="Your Message..." class="form-input <?= isset($formErrors['pesan']) ? 'input-error' : ''; ?>"><?= htmlspecialchars($post_pesan ?? ''); ?></textarea>
+                        <?php if (isset($formErrors['pesan'])): ?>
+                            <small class="error-message"><?= $formErrors['pesan']; ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Tombol Submit dengan name="kirim" sesuai modul -->
+                    <button type="submit" name="kirim" class="btn btn-primary btn-block">Send Message</button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            <strong>Raditya Reza Pratama</strong>. All rights reserved.
+        </p>
+    </footer>
+
+    <!-- JavaScript Eksternal -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
+=== koneksi.php ===
+
+<?php
+$koneksi = mysqli_connect("localhost", "root", "", "db_cv");
+if (!$koneksi) {
+ die("Koneksi database gagal: " . mysqli_connect_error());
+}
+
+else {
+    echo "Koneksi database berhasil";
+}
+
+?>
+
+=== pesan.php ===
+
+<?php include "koneksi.php"; ?>
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+ <meta charset="UTF-8">
+ <title>Daftar Pesan Masuk</title>
+</head>
+<body>
+ <h1>Daftar Pesan Masuk</h1>
+
+ 
+ <?php
+ $query = "SELECT * FROM form_kontak ORDER BY id DESC";
+ $hasil = mysqli_query($koneksi, $query);
+ while ($baris = mysqli_fetch_assoc($hasil)):
+ ?>
+ <p>
+ <strong><?= $baris['nama'] ?></strong> (<?= $baris['email'] ?>)<br>
+ <?= $baris['pesan'] ?>
+ </p>
+ <hr>
+ <?php endwhile; ?>
+</body>
+</html>
+
+=== script.js ===
+
+// ============================================================
+// CV PORTFOLIO - RADITYA REZA PRATAMA
+// JavaScript Tugas Praktikum
+// ============================================================
+
+
+// ============================================================
+// 1. DOM SELECTION
+// ============================================================
+
+const body = document.body;
+
+const navbar = document.querySelector(".navbar");
+
+const hamburger = document.getElementById("hamburger");
+
+const themeToggle = document.getElementById("themeToggle");
+
+const navLinks = document.querySelectorAll(".navbar nav a");
+
+const skillItems = document.querySelectorAll(".skill-item");
+
+const accordionTriggers =
+    document.querySelectorAll(".accordion-trigger");
+
+const formKontak =
+    document.getElementById("formKontak");
+
+const namaInput =
+    document.getElementById("nama");
+
+const emailInput =
+    document.getElementById("email");
+
+const pesanInput =
+    document.getElementById("pesan");
+
+const errorNama =
+    document.getElementById("errorNama");
+
+const errorEmail =
+    document.getElementById("errorEmail");
+
+const errorPesan =
+    document.getElementById("errorPesan");
+
+const formStatus =
+    document.getElementById("formStatus");
+
+
+// ============================================================
+// 2. FUNCTION BUATAN SENDIRI
+// ============================================================
+
+function updateThemeButton() {
+
+    if (body.classList.contains("light-mode")) {
+
+        themeToggle.textContent = "🌙 Dark Mode";
+
+    } else {
+
+        themeToggle.textContent = "☀️ Light Mode";
+    }
+}
+
+
+// ============================================================
+// 3. DARK MODE / LIGHT MODE
+// ============================================================
+
+const savedTheme =
+    localStorage.getItem("theme");
+
+if (savedTheme === "light") {
+
+    body.classList.add("light-mode");
+}
+
+updateThemeButton();
+
+
+themeToggle.addEventListener("click", function () {
+
+    body.classList.toggle("light-mode");
+
+    updateThemeButton();
+
+    if (body.classList.contains("light-mode")) {
+
+        localStorage.setItem("theme", "light");
+
+    } else {
+
+        localStorage.setItem("theme", "dark");
+    }
+
+});
+
+
+// ============================================================
+// 4. HAMBURGER MENU
+// ============================================================
+
+hamburger.addEventListener("click", function () {
+
+    navbar.classList.toggle("nav-open");
+
+    const menuTerbuka =
+        navbar.classList.contains("nav-open");
+
+    hamburger.setAttribute(
+        "aria-expanded",
+        menuTerbuka
+    );
+
+});
+
+
+navLinks.forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+        navbar.classList.remove("nav-open");
+
+        hamburger.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    });
+
+});
+
+
+// ============================================================
+// 5. HIGHLIGHT SKILL
+// ============================================================
+
+skillItems.forEach(function (skill) {
+
+    skill.addEventListener("click", function () {
+
+        const sedangAktif =
+            this.classList.contains("skill-active");
+
+
+        // Hapus highlight dari semua skill
+        skillItems.forEach(function (item) {
+
+            item.classList.remove("skill-active");
+
+        });
+
+
+        // Jika sebelumnya belum aktif, aktifkan
+        if (!sedangAktif) {
+
+            this.classList.add("skill-active");
+
+        }
+
+    });
+
+});
+
+
+// ============================================================
+// 6. ACCORDION EDUCATION & EXPERIENCE
+// ============================================================
+
+accordionTriggers.forEach(function (trigger) {
+
+    trigger.addEventListener("click", function () {
+
+        const card =
+            this.closest(".accordion-card");
+
+        const sedangTerbuka =
+            card.classList.contains("open");
+
+
+        // Tutup accordion lainnya
+        document
+            .querySelectorAll(".accordion-card.open")
+            .forEach(function (openCard) {
+
+                openCard.classList.remove("open");
+
+                const openTrigger =
+                    openCard.querySelector(".accordion-trigger");
+
+                openTrigger.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            });
+
+
+        // Jika belum terbuka, buka accordion yang diklik
+        if (!sedangTerbuka) {
+
+            card.classList.add("open");
+
+            this.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+
+        }
+
+    });
+
+});
+
+
+// ============================================================
+// 7. VALIDASI FORM KONTAK
+// ============================================================
+
+formKontak.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const nama =
+        namaInput.value.trim();
+
+    const email =
+        emailInput.value.trim();
+
+    const pesan =
+        pesanInput.value.trim();
+
+
+    errorNama.textContent = "";
+    errorEmail.textContent = "";
+    errorPesan.textContent = "";
+
+    namaInput.classList.remove("input-error");
+    emailInput.classList.remove("input-error");
+    pesanInput.classList.remove("input-error");
+
+    formStatus.classList.remove("success");
+    formStatus.textContent = "";
+
+
+    let formValid = true;
+
+
+    if (nama === "") {
+
+        errorNama.textContent =
+            "Nama tidak boleh kosong.";
+
+        namaInput.classList.add("input-error");
+
+        formValid = false;
+    }
+
+
+
+    if (email === "") {
+
+        errorEmail.textContent =
+            "Email tidak boleh kosong.";
+
+        emailInput.classList.add("input-error");
+
+        formValid = false;
+
+    } else if (!email.includes("@")) {
+
+        errorEmail.textContent =
+            "Format email harus mengandung karakter @.";
+
+        emailInput.classList.add("input-error");
+
+        formValid = false;
+    }
+
+
+    if (pesan === "") {
+
+        errorPesan.textContent =
+            "Pesan tidak boleh kosong.";
+
+        pesanInput.classList.add("input-error");
+
+        formValid = false;
+    }
+
+    if (formValid) {
+
+        formStatus.textContent =
+            "Pesan berhasil dikirim!";
+
+        formStatus.classList.add("success");
+
+        formKontak.reset();
+
+    }
+
+});
+
+=== style.css ===
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-main: #0b0f17;
+    --bg-card: #111827;
+    --bg-card-hover: #1f2937;
+
+    --primary-blue: #38bdf8;
+    --primary-blue-glow: rgba(56, 189, 248, 0.25);
+    --secondary-blue: #7dd3fc;
+
+    --text-white: #f9fafb;
+    --text-muted: #9ca3af;
+
+    --border-color: #1f2937;
+
+    --surface: rgba(255, 255, 255, 0.03);
+    --surface-hover: rgba(255, 255, 255, 0.06);
+
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --navbar-bg: rgba(11, 15, 23, 0.75);
+    --footer-bg: #070a0f;
+
+    --font-family: 'Poppins', sans-serif;
+}
+
+
+/* =========================
+   LIGHT MODE
+========================= */
+
+body.light-mode {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #e2e8f0;
+
+    --primary-blue: #0284c7;
+    --primary-blue-glow: rgba(2, 132, 199, 0.20);
+    --secondary-blue: #0369a1;
+
+    --text-white: #0f172a;
+    --text-muted: #475569;
+
+    --border-color: #cbd5e1;
+
+    --surface: rgba(15, 23, 42, 0.04);
+    --surface-hover: rgba(15, 23, 42, 0.08);
+
+    --input-bg: rgba(15, 23, 42, 0.04);
+
+    --navbar-bg: rgba(255, 255, 255, 0.85);
+    --footer-bg: #e2e8f0;
+}
+
+
+/* =========================
+   BODY
+========================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-main);
+    color: var(--text-white);
+    line-height: 1.6;
+
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    padding: 16px 8%;
+
+    background-color: var(--navbar-bg);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    border-bottom:
+        1px solid rgba(128, 128, 128, 0.15);
+}
+
+.logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--primary-blue);
+}
+
+.navbar nav ul {
+    display: flex;
+    list-style: none;
+    gap: 6px;
+
+    background-color: var(--surface);
+
+    border: 1px solid var(--border-color);
+
+    padding: 6px 12px;
+    border-radius: 50px;
+
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.20);
+}
+
+.navbar nav ul li a {
+    color: var(--text-muted);
+
+    text-decoration: none;
+
+    font-weight: 500;
+    font-size: 0.9rem;
+
+    padding: 8px 18px;
+
+    border-radius: 30px;
+
+    display: inline-block;
+
+    transition: all 0.3s ease;
+}
+
+.navbar nav ul li a:hover {
+    color: var(--text-white);
+    background-color: var(--primary-blue-glow);
+}
+
+
+/* =========================
+   NAV ACTIONS
+========================= */
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-toggle {
+    border: 1px solid var(--border-color);
+
+    background-color: var(--surface);
+
+    color: var(--text-white);
+
+    padding: 8px 14px;
+
+    border-radius: 10px;
+
+    font-family: var(--font-family);
+
+    font-size: 0.8rem;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.hamburger {
+    display: none;
+
+    border: 1px solid var(--border-color);
+
+    background-color: var(--surface);
+
+    color: var(--text-white);
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    font-size: 1.2rem;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section {
+    padding: 80px 0;
+    border-bottom:
+        1px solid rgba(128, 128, 128, 0.15);
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.section-title span {
+    color: var(--primary-blue);
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 85vh;
+
+    padding: 60px 0;
+
+    gap: 40px;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+
+.hero-headline {
+    font-size: 1.4rem;
+
+    color: var(--primary-blue);
+
+    font-weight: 500;
+
+    margin-bottom: 20px;
+}
+
+.hero-summary {
+    color: var(--text-muted);
+
+    font-size: 0.95rem;
+
+    margin-bottom: 30px;
+
+    text-align: justify;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 16px;
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+.btn {
+    display: inline-block;
+
+    padding: 12px 28px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+    font-size: 0.95rem;
+
+    transition: all 0.3s ease;
+
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: var(--primary-blue);
+
+    color: #000;
+
+    box-shadow:
+        0 4px 14px var(--primary-blue-glow);
+
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-blue);
+
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background-color: transparent;
+
+    color: var(--text-white);
+
+    border:
+        1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+
+/* =========================
+   FOTO
+========================= */
+
+.hero-avatar-wrapper {
+    flex: 1;
+
+    display: flex;
+
+    justify-content: center;
+}
+
+.avatar-card {
+    position: relative;
+
+    width: 380px;
+
+    border-radius: 24px;
+
+    overflow: hidden;
+
+    background-color: var(--bg-card);
+
+    border:
+        1px solid var(--border-color);
+
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.40);
+}
+
+.avatar-img {
+    width: 100%;
+
+    height: 480px;
+
+    object-fit: cover;
+
+    display: block;
+}
+
+
+/* =========================
+   GRID & CARD
+========================= */
+
+.grid-container {
+    display: grid;
+    gap: 24px;
+}
+
+.grid-2 {
+    grid-template-columns:
+        repeat(2, 1fr);
+}
+
+.card {
+    background-color: var(--surface);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    padding: 28px;
+
+    border-radius: 18px;
+
+    border:
+        1px solid var(--border-color);
+
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20);
+
+    transition:
+        all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+
+    background-color: var(--surface-hover);
+
+    border-color:
+        rgba(56, 189, 248, 0.4);
+}
+
+.year-badge {
+    display: inline-block;
+
+    font-size: 0.8rem;
+
+    font-weight: 600;
+
+    color: var(--primary-blue);
+
+    background-color: var(--primary-blue-glow);
+
+    border:
+        1px solid rgba(56, 189, 248, 0.25);
+
+    padding: 4px 12px;
+
+    border-radius: 20px;
+
+    margin-bottom: 14px;
+}
+
+.card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.card-subtitle {
+    color: var(--secondary-blue);
+
+    font-size: 0.9rem;
+
+    font-weight: 500;
+
+    margin-bottom: 12px;
+}
+
+.card-text {
+    color: var(--text-muted);
+
+    font-size: 0.9rem;
+}
+
+
+/* =========================
+   ACCORDION
+========================= */
+
+.accordion-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.accordion-trigger {
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 28px;
+
+    background: transparent;
+
+    color: var(--text-white);
+
+    border: none;
+
+    text-align: left;
+
+    font-family: var(--font-family);
+
+    cursor: pointer;
+}
+
+.accordion-trigger:hover {
+    color: var(--primary-blue);
+}
+
+.accordion-icon {
+    min-width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    border:
+        1px solid var(--border-color);
+
+    color: var(--primary-blue);
+
+    font-size: 1.3rem;
+
+    transition:
+        transform 0.3s ease;
+}
+
+.accordion-details {
+    max-height: 0;
+
+    overflow: hidden;
+
+    opacity: 0;
+
+    padding: 0 28px;
+
+    transition:
+        max-height 0.4s ease,
+        opacity 0.3s ease,
+        padding 0.4s ease;
+}
+
+.accordion-card.open .accordion-details {
+    max-height: 300px;
+
+    opacity: 1;
+
+    padding:
+        0 28px 28px;
+}
+
+.accordion-card.open .accordion-icon {
+    transform: rotate(45deg);
+}
+
+
+/* =========================
+   SKILLS
+========================= */
+
+
+.skills-wrapper {
+    max-width: 750px;
+
+    margin: 0 auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+.skill-instruction {
+    color: var(--text-muted);
+
+    text-align: center;
+
+    margin-top: -20px;
+
+    margin-bottom: 30px;
+
+    font-size: 0.85rem;
+}
+
+.skill-item {
+    background-color: var(--surface);
+
+    backdrop-filter: blur(12px);
+
+    -webkit-backdrop-filter: blur(12px);
+
+    padding: 22px 26px;
+
+    border-radius: 18px;
+
+    border:
+        1px solid var(--border-color);
+
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20);
+
+    transition:
+        all 0.3s ease;
+
+    cursor: pointer;
+}
+
+.skill-item:hover {
+    background-color: var(--surface-hover);
+
+    border-color:
+        rgba(56, 189, 248, 0.4);
+
+    transform:
+        translateY(-3px);
+}
+
+.skill-item.skill-active {
+    border-color: var(--primary-blue);
+
+    background-color:
+        var(--primary-blue-glow);
+
+    box-shadow:
+        0 0 25px var(--primary-blue-glow);
+
+    transform:
+        scale(1.02);
+}
+
+.skill-info {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+    font-weight: 600;
+
+    font-size: 0.95rem;
+}
+
+.skill-percentage {
+    color: var(--primary-blue);
+}
+
+.progress-bar-bg {
+    width: 100%;
+
+    height: 10px;
+
+    background-color:
+        rgba(128, 128, 128, 0.15);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--primary-blue),
+            var(--secondary-blue)
+        );
+
+    border-radius: 20px;
+}
+
+
+/* =========================
+   CONTACT
+========================= */
+
+.contact-card {
+    background-color: var(--surface);
+
+    backdrop-filter: blur(12px);
+
+    -webkit-backdrop-filter: blur(12px);
+
+    padding: 28px;
+
+    border-radius: 18px;
+
+    border:
+        1px solid var(--border-color);
+
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+.contact-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+}
+
+.contact-icon {
+    width: 44px;
+    height: 44px;
+
+    background-color:
+        var(--primary-blue-glow);
+
+    border:
+        1px solid rgba(56, 189, 248, 0.25);
+
+    color:
+        var(--primary-blue);
+
+    border-radius: 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 1.2rem;
+}
+
+.contact-item h4 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.contact-item a,
+.contact-item p {
+    color: var(--text-white);
+
+    text-decoration: none;
+
+    font-weight: 500;
+
+    font-size: 0.95rem;
+}
+
+.contact-item a:hover {
+    color: var(--primary-blue);
+}
+
+
+/* =========================
+   CONTACT FORM
+========================= */
+
+.contact-form {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+.form-group {
+    width: 100%;
+}
+
+.form-input {
+    width: 100%;
+
+    padding: 14px 18px;
+
+    background-color:
+        var(--input-bg);
+
+    border:
+        1px solid var(--border-color);
+
+    border-radius: 14px;
+
+    color: var(--text-white);
+
+    font-family: var(--font-family);
+
+    font-size: 0.9rem;
+
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus {
+    border-color: var(--primary-blue);
+
+    box-shadow:
+        0 0 12px var(--primary-blue-glow);
+}
+
+/* =========================
+   CONTACT FORM
+========================= */
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    width: 100%;
+}
+
+.form-input {
+    width: 100%;
+    padding: 14px 18px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    color: var(--text-white);
+    font-family: var(--font-family);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 12px var(--primary-blue-glow);
+}
+
+/* === SISIPKAN KODE BARU DI SINI === */
+.form-input option {
+    background-color: var(--bg-card);
+    color: var(--text-white);
+    padding: 10px;
+}
+
+body.light-mode .form-input option {
+    background-color: var(--bg-card);
+    color: var(--text-white);
+}
+/* ================================== */
+
+.form-input.input-error {
+    border-color: #ef4444;
+}
+
+.form-input.input-error {
+    border-color: #ef4444;
+}
+
+.error-message {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #ef4444;
+
+    font-size: 0.75rem;
+}
+
+.form-status {
+    display: none;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    font-size: 0.85rem;
+
+    text-align: center;
+}
+
+.form-status.success {
+    display: block;
+
+    color: #166534;
+
+    background-color: #dcfce7;
+
+    border:
+        1px solid #86efac;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    text-align: center;
+
+    padding: 30px 0;
+
+    background-color: var(--footer-bg);
+
+    color: var(--text-muted);
+
+    font-size: 0.85rem;
+
+    border-top:
+        1px solid var(--border-color);
+}
+
+.footer strong {
+    color: var(--text-white);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-wrap: wrap;
+
+        padding: 16px;
+    }
+
+    .nav-actions {
+        margin-left: auto;
+    }
+
+
+    /* Hamburger tampil */
+    .hamburger {
+        display: block;
+    }
+
+
+    /* Menu disembunyikan */
+    .navbar nav {
+        display: none;
+
+        width: 100%;
+    }
+
+
+    /* Menu tampil */
+    .navbar.nav-open nav {
+        display: block;
+    }
+
+    .navbar nav ul {
+        flex-direction: column;
+
+        gap: 4px;
+
+        width: 100%;
+
+        border-radius: 18px;
+
+        padding: 10px;
+    }
+
+    .navbar nav ul li a {
+        display: block;
+
+        width: 100%;
+
+        text-align: center;
+    }
+
+
+    /* Hero */
+    .hero-section {
+        flex-direction: column-reverse;
+
+        text-align: center;
+
+        min-height: auto;
+
+        padding: 40px 0;
+    }
+
+    .hero-title {
+        font-size: 2.2rem;
+    }
+
+    .hero-headline {
+        font-size: 1.1rem;
+    }
+
+    .hero-summary {
+        text-align: center;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+
+        flex-wrap: wrap;
+    }
+
+
+    /* Foto */
+    .avatar-card {
+        width: 300px;
+    }
+
+    .avatar-img {
+        height: 400px;
+    }
+
+
+    /* Grid */
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* Accordion */
+    .accordion-trigger {
+        padding: 22px;
+    }
+
+    .accordion-card.open .accordion-details {
+        padding:
+            0 22px 22px;
+    }
+
+
+    /* Theme button */
+    .theme-toggle {
+        font-size: 0;
+
+        padding: 8px 10px;
+    }
+
+    .theme-toggle::after {
+        content: "☀️";
+
+        font-size: 1rem;
+    }
+
+    body.light-mode .theme-toggle::after {
+        content: "🌙";
+    }
+
+}
+
