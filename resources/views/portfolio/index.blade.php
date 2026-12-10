@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
+@section('title', 'Portfolio CV - '.$profile['name'])
+
 @section('content')
     <header class="navbar">
-        <div class="logo"><span>RADITYA</span>.CV</div>
+        <div class="logo"><span>{{ strtoupper(explode(' ', $profile['name'])[0]) }}</span>.CV</div>
         <nav id="mainNav">
             <ul>
                 <li><a href="#about">About</a></li>
@@ -16,23 +18,24 @@
         <div class="nav-actions">
             <button type="button" id="themeToggle" class="theme-toggle">☀️ Light Mode</button>
             <button type="button" id="hamburger" class="hamburger" aria-label="Buka menu" aria-expanded="false">☰</button>
+            <x-profile-menu />
         </div>
     </header>
 
     <main class="container">
         <section id="about" class="hero-section">
             <div class="hero-content">
-                <form action="{{ route('home') }}#about" method="GET" style="margin-bottom: 20px;">
+                <form action="{{ route('dashboard') }}#about" method="GET" style="margin-bottom: 20px;">
                     <label for="inputNama" style="font-size: 0.85rem; color: var(--text-muted);">Uji GET Nama:</label>
                     <input type="text" id="inputNama" name="nama" placeholder="Masukkan nama..." value="{{ $name }}" class="form-input" style="display:inline-block; width:auto; padding: 6px 12px;">
                     <button type="submit" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;">Uji GET</button>
                 </form>
 
                 <h1 class="hero-title">Halo, saya {{ $name }}</h1>
-                <h2 class="hero-headline">Illustrator &amp; Graphic Designer</h2>
-                <p class="hero-summary">A Multimedia Engineering Technology student at Politeknik Elektronika Negeri Surabaya (PENS) with a focus on visual identity and creative communication. Driven by strong creative thinking and problem solving skills, I create unique illustration and graphic design works embedded with compelling storytelling. I am committed to delivering innovative and impactful visual solutions that resonate with the modern multimedia industry.</p>
+                <h2 class="hero-headline">{{ $profile['headline'] }}</h2>
+                <p class="hero-summary">{{ $profile['description'] }}</p>
                 <div class="status-badge" style="margin-bottom: 25px;">
-                    <span>Status: </span><strong style="color: var(--primary-blue);">Mahasiswa Aktif</strong>
+                    <span>Status: </span><strong style="color: var(--primary-blue);">{{ $profile['status'] }}</strong>
                 </div>
                 <div class="hero-buttons">
                     <a href="#contact" class="btn btn-primary">Contact Me</a>
@@ -41,7 +44,7 @@
             </div>
             <div class="hero-avatar-wrapper">
                 <div class="avatar-card">
-                    <img src="{{ asset('assets/profil.jpg') }}" alt="Profile Picture of Raditya Reza Pratama" class="avatar-img">
+                    <img src="{{ asset('assets/profil.jpg') }}" alt="Profile Picture of {{ $profile['name'] }}" class="avatar-img">
                 </div>
             </div>
         </section>
@@ -109,7 +112,7 @@
 
         <section id="projects" class="section">
             <h2 class="section-title">Featured <span>Projects</span></h2>
-            <form action="{{ route('home') }}#projects" method="GET" class="project-filter-form" style="margin-bottom: 35px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;">
+            <form action="{{ route('dashboard') }}#projects" method="GET" class="project-filter-form" style="margin-bottom: 35px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;">
                 <input type="text" name="search" placeholder="Cari judul project..." value="{{ $search }}" class="form-input" style="max-width: 260px;">
                 <select name="kategori" class="form-input" style="max-width: 220px;">
                     <option value="">-- Semua Kategori --</option>
@@ -119,7 +122,7 @@
                 </select>
                 <button type="submit" class="btn btn-primary" style="padding: 12px 20px;">Filter &amp; Cari</button>
                 @if ($category !== '' || $search !== '')
-                    <a href="{{ route('home') }}#projects" class="btn btn-secondary" style="padding: 12px 20px;">Reset</a>
+                    <a href="{{ route('dashboard') }}#projects" class="btn btn-secondary" style="padding: 12px 20px;">Reset</a>
                 @endif
             </form>
 
@@ -141,7 +144,7 @@
                             dengan kategori <strong>{{ $category }}</strong>
                         @endif.
                     </p>
-                    <a href="{{ route('home') }}#projects" class="btn btn-secondary" style="margin-top: 16px;">Tampilkan Semua Project</a>
+                    <a href="{{ route('dashboard') }}#projects" class="btn btn-secondary" style="margin-top: 16px;">Tampilkan Semua Project</a>
                 </div>
             @endif
         </section>
@@ -154,21 +157,21 @@
                         <div class="contact-icon">✉</div>
                         <div>
                             <h4>Email</h4>
-                            <a href="mailto:radityarezap@gmail.com">radityarezap@gmail.com</a>
+                            <a href="mailto:{{ $profile['email'] }}">{{ $profile['email'] }}</a>
                         </div>
                     </div>
                     <div class="contact-item">
                         <div class="contact-icon">📱</div>
                         <div>
                             <h4>Phone / WhatsApp</h4>
-                            <a href="tel:+6285712345678">(+62) 857 1234 5678</a>
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $profile['phone']) }}">{{ $profile['phone'] }}</a>
                         </div>
                     </div>
                     <div class="contact-item">
                         <div class="contact-icon">📍</div>
                         <div>
                             <h4>Location</h4>
-                            <p>Surabaya / Mojokerto, Indonesia</p>
+                            <p>{{ $profile['location'] }}</p>
                         </div>
                     </div>
                 </div>
@@ -201,7 +204,7 @@
     </main>
 
     <footer class="footer">
-        <p><strong>Raditya Reza Pratama</strong>. All rights reserved.</p>
+        <p><strong>{{ $profile['name'] }}</strong>. All rights reserved.</p>
     </footer>
 @endsection
 

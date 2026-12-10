@@ -5,6 +5,14 @@
 @section('content')
     <main style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;">
         <section class="card" style="width: 100%; max-width: 450px; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px;">
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+                <a href="{{ route('role.select') }}" class="btn btn-secondary">Pilih Peran</a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">Logout</button>
+                </form>
+            </div>
             <h1 class="card-title" style="margin-bottom: 20px;">{{ $skill ? 'Edit Skill' : 'Tambah Skill Baru' }}</h1>
             <form action="{{ $skill ? route('admin.skills.update', $skill) : route('admin.skills.store') }}" method="POST" class="contact-form">
                 @csrf

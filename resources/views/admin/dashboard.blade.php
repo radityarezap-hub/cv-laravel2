@@ -4,15 +4,12 @@
 
 @section('content')
     <main class="container" style="padding-top: 40px; padding-bottom: 40px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
-            <h1>Selamat Datang, <span>{{ session('admin.username') }}</span></h1>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <a href="{{ route('home') }}" target="_blank" class="btn btn-secondary">Lihat CV Publik</a>
+        <div class="admin-dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+            <h1>Selamat Datang, <span>{{ session('email') }}</span></h1>
+            <div class="admin-dashboard-actions" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="{{ route('admin.content.edit') }}" class="btn btn-secondary">Edit Isi Dashboard User</a>
                 <a href="{{ route('admin.messages') }}" class="btn btn-secondary">Semua Pesan</a>
-                <form action="{{ route('admin.logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-primary" style="background-color: #ef4444; color: white;">Logout</button>
-                </form>
+                <x-profile-menu />
             </div>
         </div>
 

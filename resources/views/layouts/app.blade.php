@@ -12,5 +12,17 @@
 <body>
     @yield('content')
     @stack('scripts')
+    <script>
+        document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+            const input = document.getElementById(button.dataset.passwordToggle);
+
+            button.addEventListener('click', () => {
+                const visible = input.type === 'text';
+                input.type = visible ? 'password' : 'text';
+                button.textContent = visible ? 'Lihat password' : 'Sembunyikan password';
+                button.setAttribute('aria-pressed', String(! visible));
+            });
+        });
+    </script>
 </body>
 </html>
